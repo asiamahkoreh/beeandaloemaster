@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bee & Aloe - Online Ordering System</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;font-family:Poppins,sans-serif;}
+    body{background:#f6f6f6;color:#222;}
+
+    header{
+      background:linear-gradient(135deg,#0b5d1e,#d4af37);
+      color:#fff;
+      padding:18px 8%;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      position:sticky;top:0;z-index:1000;
+    }
+
+    .logo{font-size:26px;font-weight:700;}
+
+    .cart-btn{
+      background:#fff;
+      color:#0b5d1e;
+      padding:10px 18px;
+      border:none;
+      border-radius:30px;
+      cursor:pointer;
+      font-weight:600;
+    }
+
+    .hero{
+      padding:90px 20px;
+      text-align:center;
+      background:linear-gradient(rgba(0,0,0,0.6),rgba(0,0,0,0.6)),url('https://images.unsplash.com/photo-1542838132-92c53300491e?q=80');
+      background-size:cover;
+      color:#fff;
+    }
+
+    .hero h1{font-size:50px;margin-bottom:10px;}
+
+    .section{padding:60px 8%;}
+
+    .title{text-align:center;font-size:34px;color:#0b5d1e;margin-bottom:40px;}
+
+    .grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+      gap:20px;
+    }
+
+    .card{
+      background:#fff;
+      border-radius:15px;
+      overflow:hidden;
+      box-shadow:0 5px 15px rgba(0,0,0,0.08);
+    }
+
+    .card img{width:100%;height:180px;object-fit:cover;}
+
+    .card-body{padding:15px;}
+
+    .price{font-weight:700;margin:8px 0;}
+
+    .btn{
+      width:100%;
+      padding:10px;
+      background:#0b5d1e;
+      color:#fff;
+      border:none;
+      cursor:pointer;
+      border-radius:10px;
+    }
+
+    .btn:hover{background:#d4af37;color:#000;}
+
+    .cart{
+      position:fixed;
+      right:0;
+      top:0;
+      width:350px;
+      height:100vh;
+      background:#fff;
+      box-shadow:-3px 0 10px rgba(0,0,0,0.2);
+      padding:20px;
+      transform:translateX(100%);
+      transition:0.3s;
+      overflow-y:auto;
+    }
+
+    .cart.active{transform:translateX(0);}
+
+    .cart h2{margin-bottom:10px;}
+
+    .item{display:flex;justify-content:space-between;margin:10px 0;}
+
+    .checkout-btn{
+      width:100%;
+      padding:12px;
+      background:#25D366;
+      color:#fff;
+      border:none;
+      margin-top:20px;
+      cursor:pointer;
+      border-radius:10px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Bee & Aloe</div>
+  <button class="cart-btn" onclick="toggleCart()">Cart (<span id="count">0</span>)</button>
+</header>
+
+<section class="hero">
+  <h1>Natural Wellness Store</h1>
+  <p>Healthy seeds, teas & natural products in Ghana</p>
+</section>
+
+<section class="section">
+  <h2 class="title">Shop Products</h2>
+
+  <div class="grid">
+
+    <div class="card">
+      <img src="https://images.unsplash.com/photo-1615485925873-8c8f4b7f58d2">
+      <div class="card-body">
+        <h3>Chia Seeds</h3>
+        <div class="price">GHS 90</div>
+        <button class="btn" onclick="add('Chia Seeds',90)">Add</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <img src="https://images.unsplash.com/photo-1502741338009-cac2772e18bc">
+      <div class="card-body">
+        <h3>Flax Seeds</h3>
+        <div class="price">GHS 80</div>
+        <button class="btn" onclick="add('Flax Seeds',80)">Add</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <img src="https://images.unsplash.com/photo-1490645935967-10de6ba17061">
+      <div class="card-body">
+        <h3>Green Tea</h3>
+        <div class="price">GHS 50</div>
+        <button class="btn" onclick="add('Green Tea',50)">Add</button>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="cart" id="cart">
+  <h2>Your Cart</h2>
+  <div id="items"></div>
+  <h3>Total: GHS <span id="total">0</span></h3>
+
+  <input id="name" placeholder="Full Name" style="width:100%;padding:10px;margin-top:10px;" />
+  <input id="phone" placeholder="Phone Number" style="width:100%;padding:10px;margin-top:10px;" />
+  <input id="location" placeholder="Location" style="width:100%;padding:10px;margin-top:10px;" />
+
+  <button class="checkout-btn" onclick="checkout()">Place Order</button>
+</div>
+
+<script>
+
+let cart=[];
+let total=0;
+
+const GOOGLE_SCRIPT_URL="YOUR_GOOGLE_SCRIPT_URL_HERE";
+const WHATSAPP="233531470714";
+
+function add(name,price){
+  cart.push({name,price});
+  total+=price;
+  document.getElementById('count').innerText=cart.length;
+  render();
+}
+
+function render(){
+  let html="";
+  cart.forEach(i=>{
+    html+=`<div class='item'><span>${i.name}</span><span>GHS ${i.price}</span></div>`;
+  });
+  document.getElementById('items').innerHTML=html;
+  document.getElementById('total').innerText=total;
+}
+
+function toggleCart(){
+  document.getElementById('cart').classList.toggle('active');
+}
+
+function checkout(){
+
+  let name=document.getElementById('name').value;
+  let phone=document.getElementById('phone').value;
+  let location=document.getElementById('location').value;
+
+  let orderText="";
+
+  cart.forEach(i=>{
+    orderText+=`- ${i.name} GHS ${i.price}\n`;
+  });
+
+  let message=`Hello Bee & Aloe, I want to order:\n\n${orderText}\nTotal: GHS ${total}\n\nName: ${name}\nPhone: ${phone}\nLocation: ${location}`;
+
+  // WHATSAPP
+  window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(message)}`);
+
+  // GOOGLE SHEETS (Apps Script)
+  fetch(GOOGLE_SCRIPT_URL,{method:"POST",body:JSON.stringify({name,phone,location,cart,total})});
+
+  alert("Order sent successfully!");
+
+  cart=[];
+  total=0;
+  render();
+  document.getElementById('count').innerText=0;
+}
+
+</script>
+
+</body>
+</html>
